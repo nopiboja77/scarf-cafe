@@ -41,12 +41,12 @@ h1{font:400 clamp(30px,5vw,46px)/1.1 Jua,sans-serif;margin:4px 0 8px;text-wrap:b
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .filters .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 main{padding:0 max(5vw,16px) 40px}
-.post{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;transition:opacity .2s}
+.post{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;transition:opacity .2s}
 .post.done{background:var(--done);opacity:.62}
 .time{font:400 28px/1 Jua,sans-serif;color:var(--blue);white-space:nowrap}
 :root[data-theme=dark] .time{color:#8fa6ff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .time{color:#8fa6ff}}
-.tag{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#fff;background:var(--pink);padding:2px 9px;border-radius:6px;transform:rotate(-2deg)}
+.tag{display:inline-block;margin-top:8px;font-size:13px;white-space:nowrap;font-weight:700;color:#fff;background:var(--pink);padding:2px 9px;border-radius:6px;transform:rotate(-2deg)}
 .board{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:var(--sub);margin-bottom:6px}
 .acct{font-weight:700;color:#fff;border-radius:99px;padding:3px 12px;font-size:14px;background:var(--blue)}
 .acct.일반{background:#c2410c}.acct.동창{background:#0e7490}
