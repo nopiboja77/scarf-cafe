@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>오늘의 카페 글</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시장 골목처럼 친근하고 빠른 작업판
+   IDEA: 수능 응원 때 아저씨가 든 파란 비닐봉지 + 매대 가격표
+   PICTURE: 시간표처럼 걸린 글 카드 목록 자체
+   COLOUR and TYPE: 비닐봉지 파랑, 흰 매대, 핑크 가격표 / Jua + Noto Sans KR
+   LAYOUT: 파란 머리띠 → 진행률 → 큰 시간이 걸린 글 목록 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0c1230);--card:light-dark(#fff,#151d45);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#566086,#a9b2dc);--line:light-dark(#dfe4f2,#27306a);--blue:#1f3fbf;--blue2:light-dark(#e6ebff,#1d2860);--pink:#e8317a;--done:light-dark(#eef0f6,#10173a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--blue);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 26px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font:400 clamp(30px,5vw,46px)/1.1 Jua,sans-serif;margin:4px 0 8px;text-wrap:balance}
+.date{font-weight:700;opacity:.9}
+.meta{opacity:.85;font-size:14px}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:99px;margin:18px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:99px;transition:width .3s}
+.prog{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.prog b{font:400 22px Jua,sans-serif}
+.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:focus-visible,.chk:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn.p{background:var(--pink);border-color:var(--pink);color:#fff}
+.top .btn{background:#fff;color:var(--blue);border-color:#fff}
+.notice{background:var(--blue2);border-radius:12px;padding:12px 16px;margin:20px 0 8px;font-size:15px}
+.week{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin:10px 0}
+.week summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.wk{display:grid;gap:6px;padding:0 0 12px}
+.wk div{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;font-size:15px;padding:6px 8px;border-radius:8px}
+.wk div.on{background:var(--blue2)}
+.wk b{font:400 20px Jua,sans-serif;color:var(--blue)}
+.wk small{display:block;color:var(--sub);font-size:13.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filters .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:0 max(5vw,16px) 40px}
+.post{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;transition:opacity .2s}
+.post.done{background:var(--done);opacity:.62}
+.time{font:400 28px/1 Jua,sans-serif;color:var(--blue);white-space:nowrap}
+:root[data-theme=dark] .time{color:#8fa6ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .time{color:#8fa6ff}}
+.tag{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#fff;background:var(--pink);padding:2px 9px;border-radius:6px;transform:rotate(-2deg)}
+.board{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:var(--sub);margin-bottom:6px}
+.acct{font-weight:700;color:#fff;border-radius:99px;padding:3px 12px;font-size:14px;background:var(--blue)}
+.acct.일반{background:#c2410c}.acct.동창{background:#0e7490}
+.bd{border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.cafe{background:#03c75a;border-color:#03c75a;color:#fff}
+.howto{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0;font-size:15px}
+.howto summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.post{scroll-margin-top:60px}
+.howto ol{margin:6px 0 0;padding-inline-start:20px}
+h2{font-size:18px;line-height:1.4;margin:0 0 10px}
+.body{white-space:pre-wrap;font-size:16.5px;background:var(--bg);border-radius:10px;padding:12px 14px;max-height:190px;overflow:hidden;position:relative}
+.body.open{max-height:none}
+.more{background:none;border:0;color:var(--blue);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;min-height:36px}
+.link{font-size:14px;margin:4px 0 10px;overflow-wrap:anywhere}
+.link a{color:var(--blue)}
+:root[data-theme=dark] .link a,:root[data-theme=dark] .more{color:#8fa6ff}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;cursor:pointer;font-size:15px;border-radius:10px}
+.chk input{width:22px;height:22px;accent-color:var(--pink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.tabs{position:sticky;top:0;z-index:5;background:var(--blue);padding:0 max(5vw,16px)}
+.tabrow{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;color:#dfe5ff;text-decoration:none;font-weight:700;font-size:16px;padding:12px 14px;min-height:48px;display:flex;align-items:center;gap:6px;border-bottom:4px solid transparent}
+.tabs a[aria-current=page]{color:#fff;border-bottom-color:var(--pink)}
+.tabs a span{font-size:12px;background:rgba(255,255,255,.2);border-radius:99px;padding:1px 8px}
+.lead{color:var(--sub);font-size:15px;margin:18px 0 6px}
+.clip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.clip .src{font-size:13px;color:var(--sub)}
+.clip h3{font-size:17px;line-height:1.4;margin:4px 0 6px}
+.clip p{margin:0 0 10px;font-size:15.5px}
+.clip .acts a{text-decoration:none;display:inline-flex;align-items:center}
+.ghead{font:400 22px Jua,sans-serif;color:var(--blue);margin:22px 0 4px}
+:root[data-theme=dark] .ghead{color:#8fa6ff}
+.gcard{display:block;width:100%;text-align:start;white-space:pre-wrap;font:inherit;font-size:16.5px;line-height:1.6;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:8px 0;cursor:pointer}
+.gcard:hover{border-color:var(--pink)}
+.gcard:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.gcard small{display:block;margin-top:6px;color:var(--sub);font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--sub)}
+footer{color:var(--sub);font-size:14px;padding:0 max(5vw,16px) 40px}
+@media(max-width:600px){
+  body{font-size:17px}
+  .top{padding:16px 16px 18px}
+  h1{font-size:26px;margin:2px 0 4px}
+  .meta{font-size:13px}
+  .bar{margin:12px 0 8px}
+  .prog .btn{flex:1 1 100%}
+  main{padding:0 12px 96px}
+  .post{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px;border-radius:14px}
+  .time{font-size:24px;display:flex;gap:10px;align-items:center}
+  .tag{margin:0}
+  h2{font-size:18.5px}
+  .body{font-size:17px;max-height:160px}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acts .btn{min-height:52px;font-size:16px;padding:8px 10px}
+  .acts .btn.p{grid-column:1/-1}
+  .acts .chk{grid-column:1/-1;justify-content:center;border:1px dashed var(--line);min-height:52px;font-size:16px}
+  .tabs{padding:0 8px}
+  .tabs a{font-size:15px;padding:10px 10px}
+  .clip .acts{grid-template-columns:1fr 1fr}
+  .clip .acts .btn.p{grid-column:auto}
+  .gcard{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="posts.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="date" id="date"></div>
+  <h1>오늘 카페에 올릴 글</h1>
+  <div class="meta" id="meta"></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="prog"><span><b id="cnt">0 / 0</b> 게시 완료</span><button class="btn" id="next" type="button">다음 올릴 글로</button></div>
+</div></header>
+<nav class="tabs" aria-label="화면"><div class="wrap tabrow">
+  <a href="#posts" data-tab="posts">오늘 올릴 글</a>
+  <a href="#clips" data-tab="clips">모은 자료 <span id="nclips"></span></a>
+  <a href="#greet" data-tab="greet">안부 글귀 <span id="ngreet"></span></a>
+</div></nav>
+<main><div class="wrap">
+  <section id="sec-posts">
+    <div class="notice" id="notice"></div>
+    <details class="howto"><summary><b>휴대폰으로 올리는 순서</b></summary><ol>
+      <li>네이버 카페 앱에서 글에 적힌 <b>아이디</b>로 바꿔 둡니다.</li>
+      <li><b>① 제목 복사</b> → <b>② 카페 열기</b> → 글쓰기에서 게시판 고르고 제목에 붙여넣기</li>
+      <li>이 페이지로 돌아와 <b>③ 본문 복사</b> → 본문에 붙여넣고 등록</li>
+      <li>돌아와서 <b>게시 완료</b> 체크하면 다음 글로 넘어갑니다.</li>
+    </ol></details>
+    <details class="week" id="weekbox"><summary>요일별 코너 보기</summary><div class="wk" id="week"></div></details>
+    <div class="filters" role="group" aria-label="보기">
+      <button class="btn" type="button" data-f="all" aria-pressed="true">전체</button>
+      <button class="btn" type="button" data-f="todo" aria-pressed="false">안 올린 글</button>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section id="sec-clips" hidden>
+    <p class="lead">오늘 아침 모은 아저씨 관련 기사·영상·SNS·커뮤니티 글입니다. 카페에 소개할 때는 링크와 한 줄 소개만 옮기고, 원문을 통째로 복사하지 마세요.</p>
+    <div class="filters" role="group" aria-label="자료 종류" id="clipf"></div>
+    <div id="cliplist"></div>
+  </section>
+  <section id="sec-greet" hidden>
+    <p class="lead">출석부 댓글, 새 회원 환영, 쪽지에 쓰기 좋은 안부 인사입니다. 눌러서 복사하세요.</p>
+    <div id="greetlist"></div>
+  </section>
+</div></main>
+<footer><div class="wrap">매일 아침 새 글·자료·글귀로 자동으로 바뀝니다. 제목·본문을 복사해 네이버 카페 글쓰기에 붙여넣고, 올린 뒤 '게시 완료'를 체크하세요. 체크 표시는 이 기기에만 저장됩니다.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const D = window.CAFE_POSTS || {posts:[]};
+const CAFE = 'https://m.cafe.naver.com/ca-fe/web/cafes/25707555';
+const posts = D.posts || [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key = 'cafe-done-' + (D.date || '');
+let done = {};
+try { done = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+let filter = 'all';
+const save = () => { try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {} };
+$('date').textContent = D.dayLabel || D.date || '';
+$('meta').textContent = '글 ' + posts.length + '개 · 갱신 ' + (D.updated || '');
+$('notice').textContent = D.notice || '';
+const wk = D.week || [];
+if (!wk.length) $('weekbox').hidden = true;
+const today = (D.dayLabel || '').match(/\((.)\)/);
+$('week').innerHTML = wk.map(w => `<div class="${today && today[1] === w.day ? 'on' : ''}"><b>${esc(w.day)}</b><span>${esc(w.corner)}<small>${esc(w.idea)}</small></span></div>`).join('');
+if (D.corner) $('meta').textContent += ' · ' + D.corner;
+const fullBody = p => p.link ? p.body + '\n\n👉 ' + (p.linkLabel ? p.linkLabel + '\n' : '') + p.link : p.body;
+function render(){
+  const n = posts.filter((p,i) => done[i]).length;
+  $('cnt').textContent = n + ' / ' + posts.length;
+  $('barfill').style.width = posts.length ? (n / posts.length * 100) + '%' : '0';
+  const rows = posts.map((p,i) => ({p,i})).filter(({i}) => filter === 'all' || !done[i]);
+  $('list').innerHTML = rows.length ? rows.map(({p,i}) => `
+  <article class="post${done[i] ? ' done' : ''}" id="post-${i}">
+    <div class="time">${esc(p.time)}<span class="tag">${esc(p.cat)}</span></div>
+    <div>
+      <div class="board">${p.account ? `<span class="acct ${esc(p.account)}">${esc(p.account)} 아이디</span>` : ''}<span class="bd">${esc(p.board)}</span></div>
+      <h2>${esc(p.title)}</h2>
+      <div class="body" id="b${i}">${esc(p.body)}</div>
+      <button class="more" type="button" data-more="${i}">본문 펼치기</button>
+      ${p.link ? `<div class="link">링크: <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel || p.link)}</a></div>` : ''}
+      <div class="acts">
+        <button class="btn" type="button" data-copy="t" data-i="${i}">① 제목 복사</button>
+        <a class="btn cafe" href="${CAFE}" target="_blank" rel="noopener">② 카페 열기</a>
+        <button class="btn p" type="button" data-copy="b" data-i="${i}">③ 본문 복사${p.link ? ' (링크 포함)' : ''}</button>
+        <label class="chk"><input type="checkbox" data-done="${i}" ${done[i] ? 'checked' : ''}> 게시 완료</label>
+      </div>
+    </div>
+  </article>`).join('') : '<div class="empty">모두 올렸어요. 수고하셨습니다!</div>';
+}
+let tt;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600); }
+function fallbackCopy(text){ const a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); toast('복사했어요'); }
+  catch (e) { toast(fallbackCopy(text) ? '복사했어요' : '복사가 막혔어요. 본문을 길게 눌러 복사해 주세요'); }
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { const p = posts[+c.dataset.i]; copy(c.dataset.copy === 't' ? p.title : fullBody(p)); return; }
+  const m = e.target.closest('[data-more]');
+  if (m) { const b = $('b' + m.dataset.more); b.classList.toggle('open'); m.textContent = b.classList.contains('open') ? '본문 접기' : '본문 펼치기'; return; }
+  const f = e.target.closest('[data-f]');
+  if (f) { filter = f.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === f)); render(); }
+});
+document.addEventListener('change', e => {
+  const d = e.target.closest('[data-done]');
+  if (d) {
+    const was = d.checked;
+    if (was) done[d.dataset.done] = 1; else delete done[d.dataset.done];
+    save(); render();
+    if (was) {
+      const n = posts.findIndex((p,j) => !done[j]);
+      const el = n >= 0 && $('post-' + n);
+      if (el) setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'start'}), 150);
+      else toast('오늘 글은 모두 올렸어요. 수고하셨어유!');
+    }
+  }
+});
+$('next').addEventListener('click', () => {
+  const i = posts.findIndex((p,j) => !done[j]);
+  if (i < 0) { toast('오늘 글은 모두 올렸어요'); return; }
+  if (location.hash && location.hash !== '#posts') location.hash = 'posts';
+  if (filter !== 'all') { filter = 'all'; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all')); render(); }
+  const el = $('post-' + i); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+});
+render();
+// 모은 자료
+const clips = D.clips || [];
+const types = ['전체', ...new Set(clips.map(c => c.type))];
+let ctype = '전체';
+$('nclips').textContent = clips.length || '';
+$('clipf').innerHTML = types.map(t => `<button class="btn" type="button" data-ct="${esc(t)}" aria-pressed="${t === ctype}">${esc(t)}</button>`).join('');
+function renderClips(){
+  const rows = clips.filter(c => ctype === '전체' || c.type === ctype);
+  $('cliplist').innerHTML = rows.length ? rows.map(c => {
+    const i = clips.indexOf(c);
+    return `<article class="clip"><div class="src">${esc(c.type)} · ${esc(c.source)}${c.date ? ' · ' + esc(c.date) : ''}</div>
+    <h3>${esc(c.title)}</h3>${c.note ? `<p>${esc(c.note)}</p>` : ''}
+    <div class="acts"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">열어 보기</a>
+    <button class="btn p" type="button" data-clip="${i}">소개글 복사</button></div></article>`;
+  }).join('') : '<div class="empty">오늘 모은 자료가 없어요.</div>';
+}
+renderClips();
+// 안부 글귀
+const greets = D.greetings || [];
+$('ngreet').textContent = greets.length || '';
+const groups = [...new Set(greets.map(g => g.when))];
+$('greetlist').innerHTML = greets.length ? groups.map(w => `<h3 class="ghead">${esc(w)}</h3>` + greets.map((g,i) => ({g,i})).filter(x => x.g.when === w).map(({g,i}) => `<button class="gcard" type="button" data-greet="${i}">${esc(g.text)}<small>눌러서 복사</small></button>`).join('')).join('') : '<div class="empty">오늘 글귀가 없어요.</div>';
+document.addEventListener('click', e => {
+  const ct = e.target.closest('[data-ct]');
+  if (ct) { ctype = ct.dataset.ct; document.querySelectorAll('[data-ct]').forEach(x => x.setAttribute('aria-pressed', x === ct)); renderClips(); return; }
+  const cl = e.target.closest('[data-clip]');
+  if (cl) { const c = clips[+cl.dataset.clip]; copy(`[${c.source}] ${c.title}\n${c.note || ''}\n👉 ${c.url}`.replace(/\n\n/g,'\n')); return; }
+  const gr = e.target.closest('[data-greet]');
+  if (gr) { copy(greets[+gr.dataset.greet].text); }
+});
+// 탭
+const tabs = ['posts','clips','greet'];
+function showTab(){
+  const t = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'posts';
+  tabs.forEach(x => { $('sec-' + x).hidden = x !== t; });
+  document.querySelectorAll('[data-tab]').forEach(a => { if (a.dataset.tab === t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+}
+window.addEventListener('hashchange', showTab);
+showTab();
+}
+</script>
+</body>
+</html>
