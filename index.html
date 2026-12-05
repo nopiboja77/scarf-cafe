@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>오늘의 카페 글</title>
@@ -75,6 +76,17 @@ h2{font-size:18px;line-height:1.4;margin:0 0 10px}
 .tabs a[aria-current=page]{color:#fff;border-bottom-color:var(--pink)}
 .tabs a span{font-size:12px;background:rgba(255,255,255,.2);border-radius:99px;padding:1px 8px}
 .lead{color:var(--sub);font-size:15px;margin:18px 0 6px}
+.days{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 10px;max-width:520px}
+.days #today{grid-column:1/-1}
+@media(min-width:601px){.days{grid-template-columns:auto minmax(0,1fr) auto auto}.days #today{grid-column:auto}}
+.days select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid #fff;background:#fff;color:var(--blue);font-weight:700}
+.top .days .btn{min-height:44px;padding:6px 12px}
+.top .days .btn:disabled{opacity:.45;cursor:default}
+.past{background:var(--pink);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700}
+.pgroup{font:400 22px Jua,sans-serif;color:var(--blue);margin:22px 0 2px;display:flex;align-items:center;gap:8px}
+:root[data-theme=dark] .pgroup{color:#8fa6ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pgroup{color:#8fa6ff}}
+.pgroup small{font:500 13px "Noto Sans KR",sans-serif;color:var(--sub)}
 .clip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
 .clip .src{font-size:13px;color:var(--sub)}
 .clip h3{font-size:17px;line-height:1.4;margin:4px 0 6px}
@@ -86,6 +98,21 @@ h2{font-size:18px;line-height:1.4;margin:0 0 10px}
 .gcard:hover{border-color:var(--pink)}
 .gcard:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .gcard small{display:block;margin-top:6px;color:var(--sub);font-size:13px}
+.pimg{display:block;width:100%;max-width:420px;aspect-ratio:1;object-fit:cover;border-radius:14px;margin:4px 0 8px;border:1px solid var(--line);background:var(--bg)}
+.imgacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.imgacts small{color:var(--sub);font-size:13px}
+.hcard,.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.hcard h4{font-size:18px;margin:4px 0 8px}
+.hcard .hb{white-space:pre-wrap;font-size:16px;margin:0 0 10px}
+.hcard .src{font-size:14px;color:var(--sub);margin-bottom:10px}
+.hcard .src a{color:var(--blue)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}
+.fitem{display:block;width:100%;text-align:start;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.fitem:hover{border-color:var(--pink)}
+.fitem b{font-size:17px;color:var(--pink)}
+.fitem .yr{font-size:13px;color:var(--sub);margin-inline-start:6px}
+.fitem p{margin:6px 0 4px;font-size:15.5px}
+.fitem small{color:var(--sub);font-size:13px}
 .empty{padding:30px;text-align:center;color:var(--sub)}
 footer{color:var(--sub);font-size:14px;padding:0 max(5vw,16px) 40px}
 @media(max-width:600px){
@@ -106,7 +133,8 @@ footer{color:var(--sub);font-size:14px;padding:0 max(5vw,16px) 40px}
   .acts .btn.p{grid-column:1/-1}
   .acts .chk{grid-column:1/-1;justify-content:center;border:1px dashed var(--line);min-height:52px;font-size:16px}
   .tabs{padding:0 8px}
-  .tabs a{font-size:15px;padding:10px 10px}
+  .tabs a{font-size:14.5px;padding:10px 7px;gap:4px}
+  .tabs a span{padding:1px 6px}
   .clip .acts{grid-template-columns:1fr 1fr}
   .clip .acts .btn.p{grid-column:auto}
   .gcard{font-size:17px}
@@ -114,9 +142,27 @@ footer{color:var(--sub);font-size:14px;padding:0 max(5vw,16px) 40px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="posts.js"></script>
+<script src="dates.js"></script>
+<script>
+/* 지난 날짜 보기: ?d=YYYY-MM-DD 이면 days/YYYY-MM-DD.js 를 불러옴 */
+(function(){
+  var m = /[?&]d=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+  var latest = (window.CAFE_POSTS || {}).date;
+  window.CAFE_LATEST = latest;
+  if (m && m[1] !== latest && (window.CAFE_DATES || []).indexOf(m[1]) >= 0) {
+    document.write('<script src="days/' + m[1] + '.js"><\/script>');
+  }
+})();
+</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
+  <div class="days" role="group" aria-label="날짜 고르기">
+    <button class="btn" type="button" id="prevday" aria-label="이전 날">◀ 전날</button>
+    <select id="daysel" aria-label="날짜"></select>
+    <button class="btn" type="button" id="nextday" aria-label="다음 날">다음날 ▶</button>
+    <button class="btn" type="button" id="today">최신</button>
+  </div>
   <div class="date" id="date"></div>
   <h1>오늘 카페에 올릴 글</h1>
   <div class="meta" id="meta"></div>
@@ -125,8 +171,9 @@ footer{color:var(--sub);font-size:14px;padding:0 max(5vw,16px) 40px}
 </div></header>
 <nav class="tabs" aria-label="화면"><div class="wrap tabrow">
   <a href="#posts" data-tab="posts">오늘 올릴 글</a>
-  <a href="#clips" data-tab="clips">모은 자료 <span id="nclips"></span></a>
+  <a href="#clips" data-tab="clips">최신 자료 <span id="nclips"></span></a>
   <a href="#greet" data-tab="greet">안부 글귀 <span id="ngreet"></span></a>
+  <a href="#luck" data-tab="luck">운세·건강</a>
 </div></nav>
 <main><div class="wrap">
   <section id="sec-posts">
@@ -145,9 +192,17 @@ footer{color:var(--sub);font-size:14px;padding:0 max(5vw,16px) 40px}
     <div id="list"></div>
   </section>
   <section id="sec-clips" hidden>
-    <p class="lead">오늘 아침 모은 아저씨 관련 기사·영상·SNS·커뮤니티 글입니다. 카페에 소개할 때는 링크와 한 줄 소개만 옮기고, 원문을 통째로 복사하지 마세요.</p>
+    <p class="lead">이 날 아침 모은 아저씨 관련 유튜브·스레드·인스타그램·뉴스 자료입니다. 종류별로 최신 것이 위에 있어요. 카페에 소개할 때는 링크와 한 줄 소개만 옮기고, 원문을 통째로 복사하지 마세요.</p>
     <div class="filters" role="group" aria-label="자료 종류" id="clipf"></div>
     <div id="cliplist"></div>
+  </section>
+  <section id="sec-luck" hidden>
+    <h3 class="ghead">🥄 건강 한 스푼</h3>
+    <p class="lead">40~60대 여사님께 맞는 생활 건강 정보예요. 질병관리청·국민건강보험공단 같은 공공기관 자료만 옮겼어요. 치료나 약은 꼭 의사·약사와 상의하세요.</p>
+    <div id="healthlist"></div>
+    <h3 class="ghead">🍀 오늘의 운세</h3>
+    <p class="lead" id="fnote"></p>
+    <div id="fortunebox"></div>
   </section>
   <section id="sec-greet" hidden>
     <p class="lead">출석부 댓글, 새 회원 환영, 쪽지에 쓰기 좋은 안부 인사입니다. 눌러서 복사하세요.</p>
@@ -176,6 +231,10 @@ if (!wk.length) $('weekbox').hidden = true;
 const today = (D.dayLabel || '').match(/\((.)\)/);
 $('week').innerHTML = wk.map(w => `<div class="${today && today[1] === w.day ? 'on' : ''}"><b>${esc(w.day)}</b><span>${esc(w.corner)}<small>${esc(w.idea)}</small></span></div>`).join('');
 if (D.corner) $('meta').textContent += ' · ' + D.corner;
+function imgBlock(src, name){
+  return `<img class="pimg" src="${esc(src)}" alt="카페에 함께 올릴 카드 이미지" loading="lazy">
+      <div class="imgacts"><a class="btn" href="${esc(src)}" download="scarf-${esc(name)}.jpg" target="_blank" rel="noopener">🖼 이미지 저장</a><small>휴대폰은 이미지를 길게 눌러 저장하셔도 돼요</small></div>`;
+}
 const fullBody = p => p.link ? p.body + '\n\n👉 ' + (p.linkLabel ? p.linkLabel + '\n' : '') + p.link : p.body;
 function render(){
   const n = posts.filter((p,i) => done[i]).length;
@@ -188,6 +247,7 @@ function render(){
     <div>
       <div class="board">${p.account ? `<span class="acct ${esc(p.account)}">${esc(p.account)} 아이디</span>` : ''}<span class="bd">${esc(p.board)}</span></div>
       <h2>${esc(p.title)}</h2>
+      ${p.image ? imgBlock(p.image, (D.date || '') + '-' + p.time.replace(':','')) : ''}
       <div class="body" id="b${i}">${esc(p.body)}</div>
       <button class="more" type="button" data-more="${i}">본문 펼치기</button>
       ${p.link ? `<div class="link">링크: <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel || p.link)}</a></div>` : ''}
@@ -237,23 +297,63 @@ $('next').addEventListener('click', () => {
   const el = $('post-' + i); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
 });
 render();
-// 모은 자료
+// 최신 자료 (유튜브·스레드·인스타그램·뉴스 …)
 const clips = D.clips || [];
-const types = ['전체', ...new Set(clips.map(c => c.type))];
+const PF = ['유튜브','스레드','인스타그램','뉴스','틱톡','블로그·커뮤니티'];
+const PFI = {'유튜브':'▶️','스레드':'🧵','인스타그램':'📷','뉴스':'📰','틱톡':'🎵','블로그·커뮤니티':'💬'};
+function platform(c){
+  if (c.platform && PF.includes(c.platform)) return c.platform;
+  const u = String(c.url || '');
+  if (/youtube\.com|youtu\.be/.test(u)) return '유튜브';
+  if (/threads\.(net|com)/.test(u)) return '스레드';
+  if (/instagram\.com/.test(u)) return '인스타그램';
+  if (/tiktok\.com/.test(u)) return '틱톡';
+  if (c.type === '기사') return '뉴스';
+  return '블로그·커뮤니티';
+}
+const baseMonth = +((D.date || '').slice(5,7)) || 12;
+function dkey(c){
+  const m = /(\d+)월\s*(\d+)일/.exec(c.date || '');
+  if (!m) return -1;
+  let mo = +m[1]; if (mo > baseMonth + 1) mo -= 12;
+  return mo * 100 + (+m[2]);
+}
+const present = PF.filter(p => clips.some(c => platform(c) === p));
 let ctype = '전체';
 $('nclips').textContent = clips.length || '';
-$('clipf').innerHTML = types.map(t => `<button class="btn" type="button" data-ct="${esc(t)}" aria-pressed="${t === ctype}">${esc(t)}</button>`).join('');
-function renderClips(){
-  const rows = clips.filter(c => ctype === '전체' || c.type === ctype);
-  $('cliplist').innerHTML = rows.length ? rows.map(c => {
-    const i = clips.indexOf(c);
-    return `<article class="clip"><div class="src">${esc(c.type)} · ${esc(c.source)}${c.date ? ' · ' + esc(c.date) : ''}</div>
+$('clipf').innerHTML = ['전체', ...present].map(t => `<button class="btn" type="button" data-ct="${esc(t)}" aria-pressed="${t === ctype}">${t === '전체' ? '' : PFI[t] + ' '}${esc(t)}</button>`).join('');
+function clipCard(c){
+  const i = clips.indexOf(c);
+  return `<article class="clip"><div class="src">${esc(c.source)}${c.date ? ' · ' + esc(c.date) : ''}</div>
     <h3>${esc(c.title)}</h3>${c.note ? `<p>${esc(c.note)}</p>` : ''}
     <div class="acts"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">열어 보기</a>
     <button class="btn p" type="button" data-clip="${i}">소개글 복사</button></div></article>`;
-  }).join('') : '<div class="empty">오늘 모은 자료가 없어요.</div>';
+}
+function renderClips(){
+  const groups = (ctype === '전체' ? present : [ctype]).map(p => {
+    const rows = clips.map((c, i) => ({c, i})).filter(x => platform(x.c) === p)
+      .sort((x, y) => (dkey(y.c) - dkey(x.c)) || (x.i - y.i)).map(x => x.c);
+    return rows.length ? `<h3 class="pgroup">${PFI[p]} ${esc(p)} <small>${rows.length}개</small></h3>` + rows.map(clipCard).join('') : '';
+  }).join('');
+  $('cliplist').innerHTML = groups || '<div class="empty">이 날 모은 자료가 없어요.</div>';
 }
 renderClips();
+// 날짜 고르기
+const DAYS = (window.CAFE_DATES || []).slice();
+if (D.date && !DAYS.includes(D.date)) DAYS.push(D.date);
+DAYS.sort().reverse();
+const wd = s => { const t = new Date(s + 'T00:00:00'); return isNaN(t) ? '' : '일월화수목금토'[t.getDay()]; };
+$('daysel').innerHTML = DAYS.map(d => `<option value="${esc(d)}" ${d === D.date ? 'selected' : ''}>${+d.slice(5,7)}월 ${+d.slice(8,10)}일 (${wd(d)})${d === window.CAFE_LATEST ? ' · 최신' : ''}</option>`).join('');
+const di = DAYS.indexOf(D.date);
+const go = d => { location.href = location.pathname + (d && d !== window.CAFE_LATEST ? '?d=' + d : '') + location.hash; };
+$('prevday').disabled = di < 0 || di >= DAYS.length - 1;
+$('nextday').disabled = di <= 0;
+$('today').disabled = D.date === window.CAFE_LATEST;
+$('prevday').addEventListener('click', () => go(DAYS[di + 1]));
+$('nextday').addEventListener('click', () => go(DAYS[di - 1]));
+$('today').addEventListener('click', () => go(window.CAFE_LATEST));
+$('daysel').addEventListener('change', e => go(e.target.value));
+if (D.date && D.date !== window.CAFE_LATEST) $('date').innerHTML = esc(D.dayLabel || D.date) + ' <span class="past">지난 날짜 보는 중</span>';
 // 안부 글귀
 const greets = D.greetings || [];
 $('ngreet').textContent = greets.length || '';
@@ -267,8 +367,32 @@ document.addEventListener('click', e => {
   const gr = e.target.closest('[data-greet]');
   if (gr) { copy(greets[+gr.dataset.greet].text); }
 });
+// 운세·건강
+const health = D.health || [];
+$('healthlist').innerHTML = health.length ? health.map((h, i) => `<article class="hcard">
+  <h4>${esc(h.title)}</h4>
+  ${h.image ? imgBlock(h.image, (D.date || '') + '-health' + (i + 1)) : ''}
+  <div class="hb">${esc(h.body || (h.points || []).map(x => '- ' + x).join('\n'))}</div>
+  ${h.url ? `<div class="src">출처: <a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.source || h.url)}</a></div>` : ''}
+  <button class="btn p" type="button" data-health="${i}">내용 복사 (출처 포함)</button>
+</article>`).join('') : '<div class="empty">이 날 건강 정보가 없어요.</div>';
+const fortune = D.fortune || {};
+const fitems = fortune.items || [];
+$('fnote').textContent = fortune.note || '재미로 보는 운세예요.';
+$('fortunebox').innerHTML = fitems.length ? `${fortune.image ? imgBlock(fortune.image, (D.date || '') + '-fortune') : ''}
+  <button class="btn p" type="button" data-fall="1">12띠 전체 복사</button>
+  <div class="fgrid">${fitems.map((f, i) => `<button class="fitem" type="button" data-fortune="${i}"><b>${esc(f.tti)}</b><span class="yr">${esc(f.years || '')}</span><p>${esc(f.text)}</p><small>${f.color ? '오늘의 스카프 색: ' + esc(f.color) + ' · ' : ''}눌러서 복사</small></button>`).join('')}</div>` : '<div class="empty">이 날 운세가 없어요.</div>';
+const fLine = f => `🔸 ${f.tti}${f.years ? ' (' + f.years + ')' : ''}\n${f.text}${f.color ? '\n오늘의 스카프 색: ' + f.color : ''}`;
+document.addEventListener('click', e => {
+  const hb = e.target.closest('[data-health]');
+  if (hb) { const h = health[+hb.dataset.health]; copy(`[건강 한 스푼] ${h.title}\n\n${h.body || ''}\n\n출처: ${h.source || ''}${h.url ? '\n' + h.url : ''}`); return; }
+  const fa = e.target.closest('[data-fall]');
+  if (fa) { copy(fitems.map(fLine).join('\n\n') + '\n\n※ 재미로 보는 운세여유'); return; }
+  const fo = e.target.closest('[data-fortune]');
+  if (fo) { copy(fLine(fitems[+fo.dataset.fortune])); }
+});
 // 탭
-const tabs = ['posts','clips','greet'];
+const tabs = ['posts','clips','greet','luck'];
 function showTab(){
   const t = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'posts';
   tabs.forEach(x => { $('sec-' + x).hidden = x !== t; });
