@@ -23,24 +23,22 @@ def font(weight, size):
         return ImageFont.truetype(here, size)
     raise SystemExit('한글 글꼴(Noto Sans CJK)을 찾지 못했습니다.')
 
+# 디자인: A 잡지풍(아이보리 + 명조 + 실크 접힌 모서리), 사진이 있으면 C 사진 카드
 THEMES = {
-    'morning': dict(bg='#FFF4E0', panel='#FFFFFF', ink='#3B2A1A', accent='#E8317A', sub='#1F3FBF', label='아침 인사'),
-    'word':    dict(bg='#FDE7EF', panel='#FFFFFF', ink='#3A1D2B', accent='#C2185B', sub='#1F3FBF', label='오늘의 한마디'),
-    'night':   dict(bg='#1B2350', panel='#252F66', ink='#F3F5FF', accent='#FFD36E', sub='#A9B6FF', label='굿나잇'),
-    'tip':     dict(bg='#E4F4F1', panel='#FFFFFF', ink='#123B36', accent='#0E7C6B', sub='#1F3FBF', label='건강 한 스푼'),
-    'fortune': dict(bg='#1F3FBF', panel='#FFFFFF', ink='#1A1F3D', accent='#E8317A', sub='#1F3FBF', label='오늘의 운세'),
-    'notice':  dict(bg='#EAF0FF', panel='#FFFFFF', ink='#141A33', accent='#1F3FBF', sub='#E8317A', label='팬카페 소식'),
+    'morning': dict(bg='#F5F1EA', ink='#1E2433', sub='#3C4152', muted='#6B6F7B', accent='#A2525F', silk=((196,120,132),(212,150,158),(226,182,186)), label='아침 인사'),
+    'word':    dict(bg='#F5F1EA', ink='#1E2433', sub='#3C4152', muted='#6B6F7B', accent='#7A5C93', silk=((150,124,176),(176,155,196),(205,190,218)), label='오늘의 한마디'),
+    'night':   dict(bg='#1C2233', ink='#F5F1EA', sub='#D9D5CC', muted='#9AA0B2', accent='#D9B979', silk=((140,112,64),(175,145,90),(217,185,121)), label='굿나잇'),
+    'tip':     dict(bg='#F3F2EC', ink='#1E2E2B', sub='#344542', muted='#69736F', accent='#3F7A6C', silk=((96,150,134),(132,178,163),(178,210,198)), label='건강 한 스푼'),
+    'fortune': dict(bg='#F5F1EA', ink='#1E2433', sub='#3C4152', muted='#6B6F7B', accent='#A2525F', silk=((196,120,132),(212,150,158),(226,182,186)), label='오늘의 운세'),
+    'notice':  dict(bg='#F5F1EA', ink='#1E2433', sub='#3C4152', muted='#6B6F7B', accent='#2F4A7A', silk=((80,110,160),(120,148,190),(170,190,220)), label='팬카페 소식'),
 }
-SCARF = ['#E8317A', '#FFD36E', '#1F3FBF', '#FFFFFF', '#0E7C6B', '#F28C38']
 
-def scarf_band(d, y0, y1, offset=0):
-    """대각선 줄무늬 스카프 띠 (팬클럽 상징)."""
-    stripe = 46
-    n = int((W + (y1 - y0)) / stripe) + 4
-    for i in range(-2, n):
-        x = i * stripe + offset
-        col = SCARF[(i + 100) % len(SCARF)]
-        d.polygon([(x, y1), (x + stripe, y1), (x + stripe + (y1 - y0), y0), (x + (y1 - y0), y0)], fill=col)
+def serif(weight, size):
+    for d in FONT_DIRS:
+        p = os.path.join(d, f'NotoSerifCJK-{weight}.ttc')
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size, index=1)
+    return font('Bold' if weight == 'Bold' else 'Medium', size)
 
 def wrap(text, fnt, maxw, d):
     out = []
@@ -51,9 +49,8 @@ def wrap(text, fnt, maxw, d):
             if d.textlength(t, font=fnt) <= maxw:
                 line = t
             else:
-                # 단어 단위로 끊어 보기
                 cut = line.rfind(' ')
-                if cut > len(line) * 0.5:
+                if cut > 0:
                     out.append(line[:cut]); line = line[cut + 1:] + ch
                 else:
                     out.append(line); line = ch
@@ -63,22 +60,71 @@ def wrap(text, fnt, maxw, d):
 def strip_emoji(s):
     return re.sub(r'[\U0001F000-\U0001FAFF☀-➿️‍]', '', str(s)).strip()
 
-def base(theme, date_label):
+def silk_corner(im, colors, size=430):
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    s = ImageDraw.Draw(layer)
+    c1, c2, c3 = colors
+    s.polygon([(W, H - size), (W, H), (W - size, H)], fill=c1 + (255,))
+    k = int(size * 0.7); j = int(size * 0.4)
+    s.polygon([(W, H - size), (W - size, H), (W - k, H), (W, H - k)], fill=c2 + (255,))
+    s.polygon([(W, H - k), (W - k, H), (W - j, H), (W, H - j)], fill=c3 + (255,))
+    im.paste(layer, (0, 0), layer)
+
+def base(theme, date_label, corner=True):
     t = THEMES[theme]
     im = Image.new('RGB', (W, H), t['bg'])
+    if corner:
+        silk_corner(im, t['silk'])
     d = ImageDraw.Draw(im)
-    scarf_band(d, 0, 70)
-    scarf_band(d, H - 70, H, offset=23)
-    d.rounded_rectangle((60, 120, W - 60, H - 120), radius=48, fill=t['panel'])
-    lab = font('Bold', 34)
-    tw = d.textlength(t['label'], font=lab)
-    d.rounded_rectangle((100, 160, 100 + tw + 48, 220), radius=30, fill=t['accent'])
-    d.text((124, 166), t['label'], font=lab, fill='#FFFFFF' if theme != 'night' else '#1B2350')
-    small = font('Medium', 28)
-    d.text((W - 100, 190), date_label, font=small, fill=t['sub'], anchor='rm')
-    foot = font('Bold', 30)
-    d.text((W / 2, H - 165), '남대문 스카프리오 팬클럽', font=foot, fill=t['sub'], anchor='mm')
+    d.text((110, 140), t['label'], font=font('Medium', 30), fill=t['accent'])
+    d.text((W - 110, 140), date_label, font=font('Regular', 28), fill=t['muted'], anchor='ra')
+    d.line((110, 200, W - 110, 200), fill=t['ink'], width=2)
+    d.text((110, H - 150), '남대문 스카프리오 팬클럽', font=serif('Medium', 30), fill=t['ink'])
     return im, d, t
+
+def card_text(kind, head, lines, date_label, path, source=None, bullets=False):
+    im, d, t = base(kind, date_label)
+    if kind == 'night':
+        d.ellipse((W - 230, 260, W - 130, 360), fill='#D9B979')
+        d.ellipse((W - 205, 245, W - 115, 335), fill=t['bg'])
+    hf = serif('Bold', 88)
+    bf = font('Regular', 40)
+    maxw = W - 220 - (120 if kind == 'night' else 0)
+    hl = wrap(strip_emoji(head), hf, maxw, d)
+    if len(hl) > 2:
+        hf = serif('Bold', 68); hl = wrap(strip_emoji(head), hf, maxw, d)[:3]
+    step = int(hf.size * 1.32)
+    bl = []
+    for ln in lines or []:
+        bl += wrap(('· ' if bullets else '') + strip_emoji(ln), bf, W - 220, d)
+    bl = bl[:5]
+    y = 290
+    for ln in hl:
+        d.text((110, y), ln, font=hf, fill=t['ink']); y += step
+    y += 34
+    for ln in bl:
+        d.text((110, y), ln, font=bf, fill=t['sub']); y += 62
+    if source:
+        d.text((110, H - 205), '출처 · ' + strip_emoji(source), font=font('Regular', 26), fill=t['muted'])
+    im.save(path, 'JPEG', quality=88, optimize=True)
+
+def card_fortune(fortune, date_label, path):
+    im, d, t = base('fortune', date_label, corner=False)
+    d.text((110, 250), '띠별 오늘의 한마디', font=serif('Bold', 64), fill=t['ink'])
+    items = fortune.get('items', [])[:12]
+    x0, y0, cw, ch = 110, 380, (W - 220) / 3, 118
+    nf = serif('Bold', 34); kf = font('Regular', 28)
+    for i, it in enumerate(items):
+        cx = x0 + (i % 3) * cw; cy = y0 + (i // 3) * ch
+        d.text((cx, cy), strip_emoji(it.get('tti', '')), font=nf, fill=t['accent'])
+        d.text((cx, cy + 48), strip_emoji(it.get('keyword', ''))[:10], font=kf, fill=t['sub'])
+        if i % 3 < 2:
+            d.line((cx + cw - 22, cy + 6, cx + cw - 22, cy + 80), fill='#D8D2C6', width=1)
+    for r in range(1, 4):
+        yy = y0 + r * ch - 22
+        d.line((110, yy, W - 110, yy), fill='#D8D2C6', width=1)
+    d.text((W - 110, H - 150), '재미로 보는 운세예요', font=font('Regular', 26), fill=t['muted'], anchor='ra')
+    im.save(path, 'JPEG', quality=88, optimize=True)
 
 PHOTO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'photos')
 
@@ -94,73 +140,37 @@ def photo_list():
     return files, credits
 
 def card_photo(kind, head, lines, date_label, path, photo, credit):
-    """사진 카드: 위쪽에 허락받은 사진, 아래에 글귀."""
-    im, d, t = base(kind, date_label)
-    box = (100, 240, W - 100, 640)
-    ph = Image.open(photo).convert('RGB')
-    ph = ImageOps.fit(ph, (box[2] - box[0], box[3] - box[1]), centering=(0.5, 0.35))
-    mask = Image.new('L', ph.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, ph.size[0], ph.size[1]), radius=32, fill=255)
-    im.paste(ph, box[:2], mask)
-    if credit:
-        cf = font('Medium', 24)
-        tw = d.textlength(credit, font=cf)
-        d.rounded_rectangle((box[2] - tw - 36, box[3] - 50, box[2] - 12, box[3] - 12), radius=16, fill='#000000')
-        d.text((box[2] - 24, box[3] - 31), credit, font=cf, fill='#FFFFFF', anchor='rm')
-    hf = font('Bold', 52); bf = font('Medium', 36)
-    maxw = W - 240
-    y = 670
-    for ln in wrap(strip_emoji(head), hf, maxw, d)[:2]:
-        d.text((120, y), ln, font=hf, fill=t['ink']); y += 66
-    y += 6
+    """C 사진 카드: 사진을 꽉 채우고 아래쪽을 어둡게, 흰 명조 글씨."""
+    t = THEMES[kind]
+    ph = ImageOps.fit(Image.open(photo).convert('RGB'), (W, H), centering=(0.5, 0.35))
+    grad = Image.new('L', (1, H))
+    for y in range(H):
+        grad.putpixel((0, y), int(max(0, min(230, (y - 420) * 0.55))))
+    grad = grad.resize((W, H))
+    im = Image.composite(Image.new('RGB', (W, H), '#10131C'), ph, grad)
+    d = ImageDraw.Draw(im)
+    lf = font('Medium', 28)
+    lw = d.textlength(t['label'], font=lf)
+    d.rounded_rectangle((70, 70, 70 + lw + 56, 124), radius=27, fill='#FFFFFF')
+    d.text((98, 97), t['label'], font=lf, fill='#10131C', anchor='lm')
+    d.rounded_rectangle((W - 70 - d.textlength(date_label, font=lf) - 40, 70, W - 70, 124), radius=27, fill=(16, 19, 28))
+    d.text((W - 90, 97), date_label, font=lf, fill='#FFFFFF', anchor='rm')
+    hf = serif('Bold', 80); bf = font('Regular', 36)
+    hl = wrap(strip_emoji(head), hf, W - 160, d)[:2]
     bl = []
     for ln in lines or []:
-        bl += wrap(strip_emoji(ln), bf, maxw, d)
-    for ln in bl[:2]:
-        d.text((120, y), ln, font=bf, fill=t['ink']); y += 50
-    im.save(path, 'JPEG', quality=86, optimize=True)
-
-def card_text(kind, head, lines, date_label, path, source=None, bullets=False):
-    im, d, t = base(kind, date_label)
-    if source:
-        d.text((W / 2, H - 215), '출처: ' + strip_emoji(source), font=font('Regular', 27), fill='#5E6B69', anchor='mm')
-    if kind == 'night':
-        d.ellipse((W - 250, 250, W - 130, 370), fill='#FFD36E')
-        d.ellipse((W - 220, 235, W - 110, 345), fill=t['panel'])
-    hf = font('Bold', 64)
-    bf = font('Medium', 42)
-    maxw = W - 240
-    hl = wrap(strip_emoji(head), hf, maxw, d)[:3]
-    bl = []
-    for ln in lines or []:
-        bl += wrap(('· ' if bullets else '') + strip_emoji(ln), bf, maxw, d)
-    bl = bl[:7]
-    total = len(hl) * 84 + 40 + len(bl) * 64
-    y = max(280, (H - total) / 2 - 10)
+        bl += wrap(strip_emoji(ln), bf, W - 160, d)
+    bl = bl[:2]
+    y = H - 150 - len(bl) * 52 - 16 - len(hl) * 104
     for ln in hl:
-        d.text((120, y), ln, font=hf, fill=t['ink']); y += 84
-    y += 22
-    d.line((120, y, 260, y), fill=t['accent'], width=8); y += 34
+        d.text((80, y), ln, font=hf, fill='#FFFFFF'); y += 104
+    y += 16
     for ln in bl:
-        d.text((120, y), ln, font=bf, fill=t['ink']); y += 64
-    im.save(path, 'JPEG', quality=86, optimize=True)
-
-def card_fortune(fortune, date_label, path):
-    im, d, t = base('fortune', date_label)
-    hf = font('Bold', 56)
-    d.text((W / 2, 300), '띠별 오늘의 한마디', font=hf, fill=t['ink'], anchor='mm')
-    nf = font('Bold', 36); kf = font('Medium', 30)
-    items = fortune.get('items', [])[:12]
-    cw, ch = (W - 200) / 3, 128
-    for i, it in enumerate(items):
-        cx = 100 + (i % 3) * cw + cw / 2
-        cy = 400 + (i // 3) * ch
-        d.rounded_rectangle((cx - cw / 2 + 8, cy - 52, cx + cw / 2 - 8, cy + 52), radius=22, fill='#F2F4FF')
-        d.text((cx, cy - 18), strip_emoji(it.get('tti', '')), font=nf, fill=t['accent'], anchor='mm')
-        kw = strip_emoji(it.get('keyword', ''))[:9]
-        d.text((cx, cy + 24), kw, font=kf, fill=t['ink'], anchor='mm')
-    d.text((W / 2, H - 215), '재미로 보는 운세예요 · 자세한 풀이는 카페 글에서', font=font('Regular', 26), fill='#6B7299', anchor='mm')
-    im.save(path, 'JPEG', quality=86, optimize=True)
+        d.text((80, y), ln, font=bf, fill='#E9ECF3'); y += 52
+    d.text((80, H - 80), '남대문 스카프리오 팬클럽', font=serif('Medium', 26), fill='#E9ECF3')
+    if credit:
+        d.text((W - 80, H - 80), credit, font=font('Regular', 22), fill='#C9CEDA', anchor='ra')
+    im.save(path, 'JPEG', quality=88, optimize=True)
 
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else 'posts.js'
