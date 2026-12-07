@@ -8,7 +8,7 @@ card 형식: {"kind": "morning|word|night|tip|notice", "head": "큰 제목", "li
 사진·인물 얼굴은 쓰지 않고 직접 그린 도형과 글자만 씁니다.
 """
 import json, os, re, sys, math
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 W = H = 1080
 FONT_DIRS = ['/usr/share/fonts/opentype/noto', '/usr/share/fonts/noto-cjk', '/usr/share/fonts/truetype/noto']
@@ -80,6 +80,46 @@ def base(theme, date_label):
     d.text((W / 2, H - 165), '남대문 스카프리오 팬클럽', font=foot, fill=t['sub'], anchor='mm')
     return im, d, t
 
+PHOTO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'photos')
+
+def photo_list():
+    """photos/ 폴더의 허락받은 사진 목록과 출처(photos/credits.json: {"파일명": "사진: 남대문 다다구리"})."""
+    if not os.path.isdir(PHOTO_DIR):
+        return [], {}
+    files = sorted(f for f in os.listdir(PHOTO_DIR) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))
+    credits = {}
+    cp = os.path.join(PHOTO_DIR, 'credits.json')
+    if os.path.exists(cp):
+        credits = json.load(open(cp, encoding='utf-8'))
+    return files, credits
+
+def card_photo(kind, head, lines, date_label, path, photo, credit):
+    """사진 카드: 위쪽에 허락받은 사진, 아래에 글귀."""
+    im, d, t = base(kind, date_label)
+    box = (100, 240, W - 100, 640)
+    ph = Image.open(photo).convert('RGB')
+    ph = ImageOps.fit(ph, (box[2] - box[0], box[3] - box[1]), centering=(0.5, 0.35))
+    mask = Image.new('L', ph.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, ph.size[0], ph.size[1]), radius=32, fill=255)
+    im.paste(ph, box[:2], mask)
+    if credit:
+        cf = font('Medium', 24)
+        tw = d.textlength(credit, font=cf)
+        d.rounded_rectangle((box[2] - tw - 36, box[3] - 50, box[2] - 12, box[3] - 12), radius=16, fill='#000000')
+        d.text((box[2] - 24, box[3] - 31), credit, font=cf, fill='#FFFFFF', anchor='rm')
+    hf = font('Bold', 52); bf = font('Medium', 36)
+    maxw = W - 240
+    y = 670
+    for ln in wrap(strip_emoji(head), hf, maxw, d)[:2]:
+        d.text((120, y), ln, font=hf, fill=t['ink']); y += 66
+    y += 6
+    bl = []
+    for ln in lines or []:
+        bl += wrap(strip_emoji(ln), bf, maxw, d)
+    for ln in bl[:2]:
+        d.text((120, y), ln, font=bf, fill=t['ink']); y += 50
+    im.save(path, 'JPEG', quality=86, optimize=True)
+
 def card_text(kind, head, lines, date_label, path, source=None, bullets=False):
     im, d, t = base(kind, date_label)
     if source:
@@ -135,6 +175,9 @@ def main():
     outdir = os.path.join(root, 'img', date)
     os.makedirs(outdir, exist_ok=True)
     made = []
+    photos, credits = photo_list()
+    day_no = int(date.replace('-', '')) % 9973
+    n_photo = 0
     for p in D.get('posts', []):
         c = p.get('card')
         if not c:
@@ -143,7 +186,13 @@ def main():
         if kind not in THEMES or kind == 'fortune':
             kind = 'notice'
         name = 'p' + p['time'].replace(':', '') + '.jpg'
-        card_text(kind, c.get('head', p.get('title', '')), c.get('lines', []), date_label, os.path.join(outdir, name))
+        if photos and kind in ('morning', 'word', 'night'):
+            ph = photos[(day_no + n_photo) % len(photos)]
+            n_photo += 1
+            card_photo(kind, c.get('head', p.get('title', '')), c.get('lines', []), date_label, os.path.join(outdir, name),
+                       os.path.join(PHOTO_DIR, ph), credits.get(ph, '사진: 남대문 다다구리'))
+        else:
+            card_text(kind, c.get('head', p.get('title', '')), c.get('lines', []), date_label, os.path.join(outdir, name))
         p['image'] = f'img/{date}/{name}'
         made.append(p['image'])
     f = D.get('fortune')
